@@ -336,21 +336,21 @@ and written during imputation.
 
 ### PS4G (Input)
 
-### Purpose
+#### Purpose
 The PS4G file encodes **parental genotype observations** across loci 
 and is the main input for all imputation models (`KNN`, `BiMamba`, 
 `ModernBERT`). It provides the parental index mapping, variant 
 coordinates, and weighting information used during processing.
 
-### File Type
+#### File Type
 Plain-text, **tab-separated values (TSV)** file.
 
-### Structure Overview
+#### Structure Overview
 
 * Lines beginning with `#` represent **metadata**.
 * Non-comment lines represent **locus data**.
 
-### Example PS4G File
+#### Example PS4G File
 Below is a minimal example of a PS4G input file used for testing:
 
 ```
@@ -366,7 +366,7 @@ gameteSet	pos	count
 0,1,2	2	1
 ```
 
-### Metadata Lines (`#` prefix)
+#### Metadata Lines (`#` prefix)
 
 Metadata defines the parental gamete set and read-depth weights.
 
@@ -394,7 +394,7 @@ weight = read_count / total_reads
 
 Weights can be ignored when using `--weight unweighted`.
 
-### Data Lines (loci rows)
+#### Data Lines (loci rows)
 
 Each row encodes one genomic locus with its coordinate and contributing parent indices.
 
@@ -410,18 +410,18 @@ Example (from the test file):
 | `pos`       | Genomic position index (here, simplified integers 1–2).       |
 | `count`     | Observation count or coverage for this site.                  |
 
-### Decoded Example (real genome mode)
+#### Decoded Example (real genome mode)
 
 In production PS4G files, the `pos` column is often a **32-bit encoded coordinate**:
 
 ```python
 chrom_idx = (pos >> 24) & 0xFF
-bp_pos    = (pos & 0x0FFFFFF) * 256
+bp_pos = (pos & 0x0FFFFFF) * 256
 ```
 
 This yields `(chrom_idx, bp_pos)`.
 
-### What the Loader Produces
+#### What the Loader Produces
 
 `convert_ps4g(ps4g_file, weight, collapse)` returns:
 
@@ -434,11 +434,11 @@ These outputs are consumed by model-specific data loaders such as `WindowIndexDa
 
 ### BED File (Output)
 
-### Purpose
+#### Purpose
 
 The BED output stores imputed parental assignments per locus (haploid or diploid). Output format depends on whether collapsing of identical regions is enabled.
 
-### A) Uncollapsed (per-site) BED Format
+#### A) Uncollapsed (per-site) BED Format
 
 Each row corresponds to a single imputed site.
 
@@ -457,7 +457,7 @@ Example:
 1	512512	B73	CML69
 ```
 
-### B) Collapsed BED Format
+#### B) Collapsed BED Format
 
 When `--collapse-bed` is set, contiguous sites with identical predictions are merged into intervals.
 
