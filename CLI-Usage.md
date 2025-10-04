@@ -1,16 +1,5 @@
 This comprehensive guide covers the command-line interface (CLI) for MLImpute, a machine learning-based haplotype imputation tool that combines multiple approaches including BiMamba, ModernBERT, HMM-based methods, and K-Nearest Neighbors.
 
-## Table of Contents
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Command-Line Interface](#command-line-interface)
-- [Model-Specific Usage](#model-specific-usage)
-- [File Formats](#file-formats)
-- [Advanced Configuration](#advanced-configuration)
-- [Performance Optimization](#performance-optimization)
-- [Troubleshooting](#troubleshooting)
-- [Examples](#examples)
-
 ## Installation
 
 ### Prerequisites
@@ -427,7 +416,7 @@ In production PS4G files, the `pos` column is often a **32-bit encoded coordinat
 
 ```python
 chrom_idx = (pos >> 24) & 0xFF
-bp_pos = (pos & 0x0FFFFFF) * 256
+bp_pos    = (pos & 0x0FFFFFF) * 256
 ```
 
 This yields `(chrom_idx, bp_pos)`.
