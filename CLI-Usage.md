@@ -1,5 +1,3 @@
-# MLImpute CLI Usage Guide
-
 This comprehensive guide covers the command-line interface (CLI) for MLImpute, a machine learning-based haplotype imputation tool that combines multiple approaches including BiMamba, ModernBERT, HMM-based methods, and K-Nearest Neighbors.
 
 ## Installation
