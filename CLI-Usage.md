@@ -1,5 +1,16 @@
 This comprehensive guide covers the command-line interface (CLI) for MLImpute, a machine learning-based haplotype imputation tool that combines multiple approaches including BiMamba, ModernBERT, HMM-based methods, and K-Nearest Neighbors.
 
+## Table of Contents
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Command-Line Interface](#command-line-interface)
+- [Model-Specific Usage](#model-specific-usage)
+- [File Formats](#file-formats)
+- [Advanced Configuration](#advanced-configuration)
+- [Performance Optimization](#performance-optimization)
+- [Troubleshooting](#troubleshooting)
+- [Examples](#examples)
+
 ## Installation
 
 ### Prerequisites
@@ -95,12 +106,12 @@ python impute.py \
   --window-size 1000
 ```
 
-**Details:**
-
-* `--model mamba` selects the BiMamba backend.
-* Uses **global weighting** derived from PS4G file for parental confidence.
-* Imputation is done per window of 1000 loci using BiMamba’s learned state-space model.
-* Outputs a standard haploid BED file.
+> **Details:**
+> 
+> * `--model mamba` selects the BiMamba backend.
+> * Uses **global weighting** derived from PS4G file for parental confidence.
+> * Imputation is done per window of 1000 loci using BiMamba’s learned state-space model.
+> * Outputs a standard haploid BED file.
 
 
 #### BiMamba with HMM smoothing
@@ -116,12 +127,12 @@ python impute.py \
   --window-size 1000
 ```
 
-**Details:**
-
-* `--HMM` enables a **Hidden Markov Model decoder** that smooths transitions between parent states.
-* `--global-weights weights.npy` supplies precomputed global weights that influence **stay vs switch probabilities** (`p_stay = max(weights) × 0.20`).
-* Produces smoother haplotype segments with fewer parent switches.
-* Ideal for long chromosomes or noisy genotype data.
+> **Details:**
+> 
+> * `--HMM` enables a **Hidden Markov Model decoder** that smooths transitions between parent states.
+> * `--global-weights weights.npy` supplies precomputed global weights that influence **stay vs switch probabilities** (`p_stay = max(weights) × 0.20`).
+> * Produces smoother haplotype segments with fewer parent switches.
+> * Ideal for long chromosomes or noisy genotype data.
 
 
 #### Diploid BiMamba imputation
@@ -136,11 +147,11 @@ python impute.py \
   --window-size 1000
 ```
 
-**Details:**
-
-* `--diploid` switches to diploid inference mode.
-* BiMamba outputs pairs of parental indices `(p1, p2)` at each locus.
-* Internally uses a pair-state Viterbi structure when `--HMM` is active.
+> **Details:**
+> 
+> * `--diploid` switches to diploid inference mode.
+> * BiMamba outputs pairs of parental indices `(p1, p2)` at each locus.
+> * Internally uses a pair-state Viterbi structure when `--HMM` is active.
 
 ---
 
@@ -158,14 +169,12 @@ python impute.py \
   --collapse-bed
 ```
 
-**Details:**
-
-* Combines both flags: `--diploid` + `--HMM`.
-* HMM operates over **pair states** to enforce biologically realistic allele transitions (max one allele change per step).
-* `--collapse-bed` merges contiguous identical parent-pair regions for a compact BED file.
-* Best suited for full chromosome-scale reconstruction or visualization.
-
-
+> **Details:**
+> 
+> * Combines both flags: `--diploid` + `--HMM`.
+> * HMM operates over **pair states** to enforce biologically realistic allele transitions (max one allele change per step).
+> * `--collapse-bed` merges contiguous identical parent-pair regions for a compact BED file.
+> * Best suited for full chromosome-scale reconstruction or visualization.
 
 > [!NOTE]
 > 
@@ -191,12 +200,12 @@ python impute.py \
   --window-size 1000
 ```
 
-**Details:**
-
-* `--model modernbert` selects the ModernBERT backend.
-* Uses **global weighting** from the PS4G input file to inform parent confidence.
-* Performs per-window sequence encoding and classification to assign parent labels.
-* Outputs a haploid BED file containing one parent call per locus.
+> **Details:**
+> 
+> * `--model modernbert` selects the ModernBERT backend.
+> * Uses **global weighting** from the PS4G input file to inform parent confidence.
+> * Performs per-window sequence encoding and classification to assign parent labels.
+> * Outputs a haploid BED file containing one parent call per locus.
 
 
 #### ModernBERT with HMM smoothing
@@ -212,11 +221,11 @@ python impute.py \
   --window-size 1000
 ```
 
-**Details:**
-
-* `--HMM` enables the **Hidden Markov Model** decoder that smooths local predictions across windows using Viterbi decoding.
-* `--global-weights weights.npy` provides precomputed global weights to influence transition probabilities (`p_stay = max(weights) × 0.20`).
-* The resulting imputation exhibits longer, more continuous haplotype segments.
+> **Details:**
+> 
+> * `--HMM` enables the **Hidden Markov Model** decoder that smooths local predictions across windows using Viterbi decoding.
+> * `--global-weights weights.npy` provides precomputed global weights to influence transition probabilities (`p_stay = max(weights) × 0.20`).
+> * The resulting imputation exhibits longer, more continuous haplotype segments.
 
 
 #### Diploid ModernBERT imputation
@@ -229,13 +238,13 @@ python impute.py \
   --diploid \
   --weight global \
   --window-size 1000
-```
+``` 
 
-**Details:**
-
-* Enables **diploid imputation** mode, producing two parental calls `(p1, p2)` per site.
-* Without HMM, diploid predictions are inferred from **top-2 class probabilities** of ModernBERT’s output logits.
-* Heterozygosity is determined when the probability ratio between the top-2 parents exceeds a set threshold (default: `ratio > 0.8`).
+> **Details:**
+> 
+> * Enables **diploid imputation** mode, producing two parental calls `(p1, p2)` per site.
+> * Without HMM, diploid predictions are inferred from **top-2 class probabilities** of ModernBERT’s output logits.
+> * Heterozygosity is determined when the probability ratio between the top-2 parents exceeds a set threshold (default: `ratio > 0.8`).
 
 
 #### Diploid ModernBERT with HMM smoothing
@@ -252,13 +261,12 @@ python impute.py \
   --collapse-bed
 ```
 
-**Details:**
-
-* Combines **diploid inference** with **HMM-based smoothing**.
-* The HMM operates over **pair states**, penalizing simultaneous double-switches between parent pairs.
-* `--collapse-bed` merges contiguous BED intervals with identical parent pairs for compact output.
-* Provides the most biologically realistic imputation results for full-chromosome analyses.
-
+> **Details:**
+>
+> * Combines **diploid inference** with **HMM-based smoothing**.
+> * The HMM operates over **pair states**, penalizing simultaneous double-switches between parent pairs.
+> * `--collapse-bed` merges contiguous BED intervals with identical parent pairs for compact output.
+> * Provides the most biologically realistic imputation results for full-chromosome analyses.
 
 > [!NOTE]
 >
@@ -279,12 +287,12 @@ python impute.py \
   --window-size 21
 ```
 
-**Details:**
-
-* `--model knn` selects the KNN backend.
-* Uses **global weighting** from the PS4G file to account for parental confidence.
-* `--window-size` defines the number of neighboring loci used for majority voting (must be an odd number).
-* Outputs a haploid BED file with predicted parent indices per locus.
+> **Details:**
+> 
+> * `--model knn` selects the KNN backend.
+> * Uses **global weighting** from the PS4G file to account for parental confidence.
+> * `--window-size` defines the number of neighboring loci used for majority voting (must be an odd number).
+> * Outputs a haploid BED file with predicted parent indices per locus.
 
 
 #### Unweighted KNN run
@@ -298,10 +306,10 @@ python impute.py \
   --window-size 21
 ```
 
-**Details:**
-
-* `--weight unweighted` disables weighting, treating all parents equally during KNN voting.
-* Useful for testing or when no reliable parental priors are available.
+> **Details:**
+> 
+> * `--weight unweighted` disables weighting, treating all parents equally during KNN voting.
+> * Useful for testing or when no reliable parental priors are available.
 
 
 #### Diploid KNN imputation
@@ -316,11 +324,11 @@ python impute.py \
   --window-size 21
 ```
 
-**Details:**
-
-* `--diploid` enables prediction of **two parents (p1, p2)** per site instead of one.
-* The KNN model independently predicts two most probable parents per position based on voting frequency.
-* Suitable for heterozygous or mixed parental contributions.
+> **Details:**
+> 
+> * `--diploid` enables prediction of **two parents (p1, p2)** per site instead of one.
+> * The KNN model independently predicts two most probable parents per position based on voting frequency.
+> * Suitable for heterozygous or mixed parental contributions.
 
 
 #### Additional Notes
@@ -376,7 +384,7 @@ Metadata defines the parental gamete set and read-depth weights.
 Each metadata entry contains:
 
 | Field          | Description                                         |
-| -------------- | --------------------------------------------------- |
+|----------------|-----------------------------------------------------|
 | `gamete`       | Parent identifier (e.g., B73, CML247, W22).         |
 | `gamete_index` | Integer index assigned to the parent.               |
 | `read_count`   | Total read count or coverage supporting the parent. |
@@ -384,7 +392,7 @@ Each metadata entry contains:
 From the example above:
 
 | Gamete | Index | Read Count | Weight (normalized) |
-| ------ | ----- | ---------- | ------------------- |
+|--------|-------|------------|---------------------|
 | B73    | 0     | 4          | 0.571               |
 | CML247 | 1     | 2          | 0.286               |
 | W22    | 2     | 1          | 0.143               |
@@ -408,7 +416,7 @@ Example (from the test file):
 ```
 
 | Column      | Description                                                   |
-| ----------- | ------------------------------------------------------------- |
+|-------------|---------------------------------------------------------------|
 | `gameteSet` | Comma-separated indices of parents contributing to the locus. |
 | `pos`       | Genomic position index (here, simplified integers 1–2).       |
 | `count`     | Observation count or coverage for this site.                  |
@@ -446,7 +454,7 @@ The BED output stores imputed parental assignments per locus (haploid or diploid
 Each row corresponds to a single imputed site.
 
 | Column      | Description                                                          |
-| ----------- | -------------------------------------------------------------------- |
+|-------------|----------------------------------------------------------------------|
 | `chrom_idx` | Chromosome index decoded from PS4G `pos` upper bits.                 |
 | `pos`       | Genomic coordinate in base pairs.                                    |
 | `parent1`   | Predicted parent (or allele 1).                                      |
@@ -465,7 +473,7 @@ Example:
 When `--collapse-bed` is set, contiguous sites with identical predictions are merged into intervals.
 
 | Column      | Description                          |
-| ----------- | ------------------------------------ |
+|-------------|--------------------------------------|
 | `chrom_idx` | Chromosome index.                    |
 | `start`     | Start coordinate of merged interval. |
 | `end`       | End coordinate of merged interval.   |
