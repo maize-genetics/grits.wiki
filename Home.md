@@ -78,7 +78,7 @@ npm run tauri build
 
 ## Documentation Files
 
-### [CLI Usage Guide](./cli_usage.md)
+### [CLI Usage Guide](https://github.com/maize-genetics/MLImpute/wiki/CLI-Usage)
 Complete guide for the Python command-line interface including:
 - Installation with pixi or conda
 - Command-line arguments and examples
